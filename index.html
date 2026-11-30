@@ -1,1 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Access — Admin Dashboard</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#68758a;--line:#e5eaf2;--blue:#2563eb;--nav:#10213b;--green:#16845b;--red:#dc3545}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--nav);color:#fff;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.3px}.brand small{display:block;font-weight:400;color:#bdcbe0;margin-top:4px}
+.status{font-size:12px;padding:7px 10px;border:1px solid #58708e;border-radius:20px;color:#d7e4f5}
+.wrap{max-width:1100px;margin:auto;padding:18px}.nav{display:flex;gap:8px;overflow:auto;margin-bottom:18px}
+.nav button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 15px;border-radius:10px;white-space:nowrap;cursor:pointer;font-weight:600}
+.nav button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.page{display:none}.page.active{display:block}.title{font-size:24px;margin:5px 0 6px}.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.card .label{color:var(--muted);font-size:13px}.card .value{font-size:27px;font-weight:800;margin-top:9px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:15px}
+h3{margin:0 0 13px;font-size:16px}input,select{width:100%;padding:11px;border:1px solid #d8e0eb;border-radius:9px;background:white;font:inherit;color:var(--ink);margin:5px 0 12px}
+label{font-size:13px;font-weight:600}.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}.btn.secondary{background:#e9efff;color:#1747a8}.btn.danger{background:#fff1f2;color:#b42332}.btn.small{padding:7px 10px;font-size:12px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700}
+.tag{padding:5px 8px;border-radius:20px;background:#edf4ff;color:#2456a6;font-size:11px;font-weight:700}.tag.green{background:#e8f7ef;color:#16764f}.tag.red{background:#fff0f1;color:#b42332}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.notice{background:#fff8e6;border:1px solid #f3dfac;color:#7b5713;padding:12px;border-radius:10px;font-size:13px;margin:0 0 15px}
+.empty{color:var(--muted);padding:15px;text-align:center}.actions{display:flex;gap:6px}.footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:14px}.wrap{padding:12px}.title{font-size:21px}.card{padding:13px}.cards{gap:8px}}
 
+.loginGate{position:fixed;inset:0;background:#f4f7fb;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px}
+.loginCard{width:100%;max-width:390px;background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:25px;box-shadow:0 15px 50px #10213b18}
+.loginCard h1{font-size:23px;margin:8px 0}.loginCard p{color:#68758a;font-size:14px}
+.loginCard .btn{width:100%}.loginErr{color:#b42332;font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="loginGate" id="loginGate"><div class="loginCard">
+<div style="font-size:30px">🛡️</div><h1>Administrator Login</h1><p>Campus Access Management System</p>
+<label>Username</label><input id="adminUser" autocomplete="username" placeholder="Admin username" value="admin">
+<label>Password</label><input id="adminPass" autocomplete="current-password" type="password" placeholder="Password">
+<div class="loginErr" id="loginErr"></div><button class="btn" onclick="adminLogin()">Login</button>
+<p style="font-size:12px;margin-top:15px">Demo credentials: <b>admin</b> / <b>Admin123</b></p>
+</div></div>
+<header><div class="brand">🛡 CAMPUS ACCESS<small>Identity Verification & Access Management</small></div><div class="status" id="connection">DEMO MODE · Not connected</div></header>
+<div class="wrap">
+<div class="notice"><strong>Prototype mode:</strong> This dashboard currently uses browser demo data. It is not yet connected to the ESP32 hardware.</div>
+<div class="nav">
+<button class="active" onclick="show('dashboard',this)">Dashboard</button><button onclick="show('users',this)">Manage Users</button><button onclick="show('register',this)">Register User</button><button onclick="show('enroll',this)">Enrollment</button><button onclick="show('logs',this)">Access Logs</button>
+</div>
+<section class="page active" id="dashboard">
+<h1 class="title">Dashboard</h1><p class="sub">Overview of the campus access system</p>
+<div class="cards"><div class="card"><div class="label">Registered Users</div><div class="value" id="total">0</div></div><div class="card"><div class="label">RFID Records</div><div class="value" id="rfids">0</div></div><div class="card"><div class="label">PIN Records</div><div class="value" id="pins">0</div></div><div class="card"><div class="label">Today's Demo Events</div><div class="value" id="eventcount">0</div></div></div>
+<div class="grid2"><div class="box"><h3>Recent activity</h3><div id="recent"></div></div><div class="box"><h3>System overview</h3><p><span class="tag red">ESP32 Offline / Not linked</span></p><p style="font-size:13px;color:var(--muted)">The real hardware connection will be enabled after the ESP32 endpoints are confirmed.</p><button class="btn secondary" onclick="show('register',document.querySelectorAll('.nav button')[2])">＋ Register user</button></div></div>
+</section>
+<section class="page" id="users">
+<h1 class="title">Manage Users</h1><p class="sub">Search, review and remove local demo records.</p>
+<input id="search" placeholder="Search name, ID, department, credential…" oninput="render()">
+<div class="box tablewrap"><table><thead><tr><th>Name / ID</th><th>Department / Type</th><th>Method</th><th>Credential</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+<section class="page" id="register">
+<h1 class="title">Register User</h1><p class="sub">Add a student or staff record to this browser demo.</p>
+<div class="box"><form id="userform"><label>Full name</label><input id="name" required placeholder="Full name"><label>Student / Staff ID</label><input id="personid" required placeholder="e.g. AAUA/CSC/2026/001"><label>Department</label><input id="department" required placeholder="e.g. Computer Science"><label>User category</label><select id="category"><option>Student</option><option>Staff</option></select><label>Credential type</label><select id="method"><option>RFID</option><option>PIN</option></select><label>Credential value</label><input id="credential" required placeholder="Card UID or PIN"><button class="btn" type="submit">Save demo user</button></form></div>
+</section>
+<section class="page" id="enroll">
+<h1 class="title">Enrollment</h1><p class="sub">Enrollment controls prepared for hardware integration.</p>
+<div class="grid2"><div class="box"><h3>RFID enrollment</h3><p style="font-size:13px;color:var(--muted)">In the connected version, this button will instruct the ESP32 to wait for a card scan and return its UID.</p><button class="btn secondary" onclick="demoEvent('RFID enrollment requested (simulation)')">Simulate RFID enrollment request</button></div><div class="box"><h3>Fingerprint enrollment</h3><p style="font-size:13px;color:var(--muted)">In the connected version, this will start the sensor enrollment procedure on the ESP32.</p><button class="btn secondary" onclick="demoEvent('Fingerprint enrollment requested (simulation)')">Simulate fingerprint request</button></div></div>
+</section>
+<section class="page" id="logs">
+<h1 class="title">Access Logs</h1><p class="sub">Demo events created in this browser.</p><div class="box tablewrap"><table><thead><tr><th>Time</th><th>Event</th><th>Result</th></tr></thead><tbody id="logbody"></tbody></table></div><p><button class="btn danger" onclick="clearLogs()">Clear demo logs</button></p>
+</section>
+<div class="footer">Campus Access Prototype · Standalone demo · Hardware integration pending</div>
+</div>
+<script>
+function adminLogin(){if(document.getElementById('adminUser').value==='admin'&&document.getElementById('adminPass').value==='Admin123'){document.getElementById('loginGate').style.display='none'}else{document.getElementById('loginErr').textContent='Incorrect demo username or password.'}}
+
+let users=JSON.parse(localStorage.getItem('campus_demo_users')||'[]');
+let logs=JSON.parse(localStorage.getItem('campus_demo_logs')||'[]');
+function save(){localStorage.setItem('campus_demo_users',JSON.stringify(users));localStorage.setItem('campus_demo_logs',JSON.stringify(logs));render()}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');render()}
+function demoEvent(msg){logs.unshift({time:new Date().toLocaleString(),event:msg,result:'SIMULATED'});logs=logs.slice(0,100);save();alert('Demo event recorded. Not sent to the ESP32.')}
+function render(){
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+let filtered=users.filter(u=>(u.name+' '+u.method+' '+u.credential+' '+u.personid+' '+(u.department||'')+' '+(u.category||'')).toLowerCase().includes(q));
+document.getElementById('tbody').innerHTML=filtered.map(u=>`<tr><td>${esc(u.name)}<br><small>${esc(u.personid)}</small></td><td>${esc(u.department||'—')}<br><span class="tag">${esc(u.category||'Unspecified')}</span></td><td><span class="tag">${esc(u.method)}</span></td><td>${esc(u.credential)}</td><td><button class="btn small danger" onclick="del('${u.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No users yet. Register a demo user.</td></tr>';
+document.getElementById('total').textContent=users.length;document.getElementById('rfids').textContent=users.filter(u=>u.method==='RFID').length;document.getElementById('pins').textContent=users.filter(u=>u.method==='PIN').length;document.getElementById('eventcount').textContent=logs.length;
+document.getElementById('recent').innerHTML=logs.slice(0,5).map(l=>`<p style="font-size:13px;margin:9px 0">${esc(l.time)}<br>${esc(l.event)} <span class="tag">${esc(l.result)}</span></p>`).join('')||'<div class="empty">No demo activity.</div>';
+document.getElementById('logbody').innerHTML=logs.map(l=>`<tr><td>${esc(l.time)}</td><td>${esc(l.event)}</td><td><span class="tag">${esc(l.result)}</span></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No logs yet.</td></tr>';
+}
+function del(id){if(confirm('Delete this demo user?')){users=users.filter(u=>u.id!==id);logs.unshift({time:new Date().toLocaleString(),event:'Demo user deleted',result:'SIMULATED'});save()}}
+function clearLogs(){if(confirm('Clear all demo logs?')){logs=[];save()}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('userform').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('name').value.trim(),personid=document.getElementById('personid').value.trim(),department=document.getElementById('department').value.trim(),category=document.getElementById('category').value,method=document.getElementById('method').value,credential=document.getElementById('credential').value.trim();if(users.some(u=>u.method===method&&u.credential===credential)){alert('This credential is already registered in the demo.');return}if(users.some(u=>u.personid.toLowerCase()===personid.toLowerCase())){alert('This ID number is already registered.');return}users.push({id:String(Date.now()),name,personid,department,category,method,credential});logs.unshift({time:new Date().toLocaleString(),event:'Demo user registered: '+name,result:'SIMULATED'});e.target.reset();save();show('users',document.querySelectorAll('.nav button')[1])});
+render();
+</script>
+</body>
+</html>
